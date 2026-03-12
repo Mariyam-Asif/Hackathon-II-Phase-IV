@@ -1,0 +1,58 @@
+# Global configuration for the todo-chatbot app
+global:
+  nameOverride: ""
+  fullnameOverride: "todo-chatbot"
+
+# Configuration for the Backend service
+backend:
+  replicaCount: 1
+  image:
+    repository: todo-backend
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 8000
+  env:
+    DATABASE_URL: "REPLACE_WITH_YOUR_DATABASE_URL"
+    BETTER_AUTH_SECRET: "REPLACE_WITH_YOUR_BETTER_AUTH_SECRET"
+    JWT_SECRET: "REPLACE_WITH_YOUR_JWT_SECRET"
+    JWT_ALGORITHM: "HS256"
+    JWT_EXPIRATION_DELTA: "604800"
+    OPENAI_API_KEY: "REPLACE_WITH_YOUR_OPENAI_API_KEY"
+
+# Configuration for the Frontend service
+frontend:
+  replicaCount: 1
+  image:
+    repository: todo-frontend
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    type: NodePort
+    port: 3000
+    nodePort: 30007
+  env:
+    NEXT_PUBLIC_API_URL: "http://todo-chatbot-backend:8000"
+    NEXT_PUBLIC_BETTER_AUTH_URL: "https://mariyamasif-hackathon-ii.hf.space"
+    BETTER_AUTH_SECRET: "eoziQDNGK6bcTWsUK256MTu9DKejPqbg"
+    JWT_SECRET: "your-super-secret-jwt-key-change-in-production"
+
+# Common settings
+resources: {}
+  # limits:
+  #   cpu: 100m
+  #   memory: 128Mi
+  # requests:
+  #   cpu: 100m
+  #   memory: 128Mi
+
+# Liveness/Readiness probes defaults
+livenessProbe:
+  httpGet:
+    path: /health
+    port: http
+readinessProbe:
+  httpGet:
+    path: /health
+    port: http
